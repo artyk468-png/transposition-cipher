@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0e0d0c">
+    <meta name="description" content="Применение алгоритмов шифрования и изучение их свойств на примере шифров перестановки: виды, примеры, свойства, криптоанализ, SPN-архитектура и практика.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🔐%3C/text%3E%3C/svg%3E">
+    <title>Применение алгоритмов шифрования и изучение их свойств на примере шифров перестановки</title>
+</head>
+<body>
+    <noscript><p style="color:#f5f2eb;padding:2rem">Для просмотра презентации включите JavaScript.</p></noscript>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- 01. ТИТУЛЬНЫЙ -->
+            <section id="hero" data-chapter="intro" class="slide-hero">
+                <div class="hero-glow"></div>
+                <div class="eyebrow-pill">КРИПТОГРАФИЯ И ЗАЩИТА ИНФОРМАЦИИ · 2026</div>
+                <h1>
+                    Применение алгоритмов шифрования<br>
+                    и изучение их свойств<br>
+                    <span class="text-gradient">на примере шифров перестановки</span>
+                </h1>
+                <p class="hero-desc">
+                    От классических табличных и столбцовых перестановок до анализа инвариантов,
+                    криптоанализа и роли перестановок в современных блочных схемах
+                </p>
+                <div class="chip-row">
+                    <span class="chip">TRANSPOSITION</span>
+                    <span class="chip">INVARIANT ANALYSIS</span>
+                    <span class="chip">CRYPTANALYSIS</span>
+                    <span class="chip">BLOCK CIPHERS</span>
+                </div>
+                <p class="hint">← → листай · M звук · T таймер · O обзор слайдов</p>
+                <aside class="notes">
+                    Приветствие. Тема доклада — применение алгоритмов шифрования и изучение их свойств на примере шифров перестановки. Разберём механику перестановок, их сильные и слабые стороны и то, как они живут в современных криптографических конструкциях.
+                </aside>
+            </section>
+
+            <!-- 02. ПЛАН -->
+            <section id="agenda" data-chapter="intro">
+                <div class="slide-header">
+                    <span class="section-num">ПЛАН</span>
+                    <h2>Структура презентации</h2>
+                    <p class="lead">Четыре тематических блока: от механики перестановок до практики и проверки знаний. Нажми на раздел для перехода.</p>
+                </div>
+                <div class="agenda">
+                    <a class="agenda-item" href="#/essence" data-goto="essence"><span class="sum-idx">01</span><span>СУТЬ ПЕРЕСТАНОВКИ</span></a>
+                    <a class="agenda-item" href="#/types" data-goto="types"><span class="sum-idx">02</span><span>ВИДЫ ШИФРОВ</span></a>
+                    <a class="agenda-item" href="#/flow" data-goto="flow"><span class="sum-idx">03</span><span>ПУТЬ ПРЕОБРАЗОВАНИЯ</span></a>
+                    <a class="agenda-item" href="#/properties" data-goto="properties"><span class="sum-idx">04</span><span>СВОЙСТВА И ИНВАРИАНТЫ</span></a>
+                    <a class="agenda-item" href="#/examples" data-goto="examples"><span class="sum-idx">05</span><span>ПРИМЕРЫ ШИФРОВАНИЯ</span></a>
+                    <a class="agenda-item" href="#/cryptanalysis" data-goto="cryptanalysis"><span class="sum-idx">06</span><span>КРИПТОАНАЛИЗ</span></a>
+                    <a class="agenda-item" href="#/calc" data-goto="calc"><span class="sum-idx">07</span><span>КАЛЬКУЛЯТОР РИСКА</span></a>
+                    <a class="agenda-item" href="#/application" data-goto="application"><span class="sum-idx">08</span><span>ПРИМЕНЕНИЕ</span></a>
+                    <a class="agenda-item" href="#/spn" data-goto="spn"><span class="sum-idx">09</span><span>ПЕРЕСТАНОВКА + ЗАМЕНА</span></a>
+                    <a class="agenda-item" href="#/layers" data-goto="layers"><span class="sum-idx">10</span><span>УРОВНИ АРХИТЕКТУРЫ</span></a>
+                    <a class="agenda-item" href="#/methodology" data-goto="methodology"><span class="sum-idx">11</span><span>МЕТОДИКА ОПЫТОВ</span></a>
+                    <a class="agenda-item" href="#/errors" data-goto="errors"><span class="sum-idx">12</span><span>ТИПОВЫЕ ОШИБКИ</span></a>
+                    <a class="agenda-item" href="#/summary" data-goto="summary"><span class="sum-idx">13</span><span>ВЫВОДЫ</span></a>
+                    <a class="agenda-item" href="#/quiz-slide" data-goto="quiz-slide"><span class="sum-idx">14</span><span>КВИЗ</span></a>
+                    <a class="agenda-item" href="#/sources" data-goto="sources"><span class="sum-idx">15</span><span>ИСТОЧНИКИ</span></a>
+                    <a class="agenda-item" href="#/end" data-goto="end"><span class="sum-idx">16</span><span>ФИНАЛ</span></a>
+                </div>
+                <aside class="notes">Навигационный слайд для быстрого перехода между разделами во время выступления или обсуждения.</aside>
+            </section>
+
+            <!-- 03. СУТЬ ШИФРОВ ПЕРЕСТАНОВКИ -->
+            <section id="essence" data-chapter="theory">
+                <div class="slide-header">
+                    <span class="section-num">01 / СУТЬ ПЕРЕСТАНОВКИ</span>
+                    <h2>Как работает шифр перестановки</h2>
+                    <p class="lead">В отличие от шифров замены, перестановка не меняет сами символы сообщения — она изменяет порядок их следования.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card fragment">
+                        <div class="card-top">
+                            <span class="card-badge">01</span>
+                            <span class="card-code">POSITION MAPPING</span>
+                        </div>
+                        <h3>Изменение позиций</h3>
+                        <p>Каждый символ открытого текста переносится на новую позицию по заданному правилу, ключу или маршруту считывания.</p>
+                        <div class="attack-pill">Суть: переупорядочивание элементов</div>
+                    </article>
+                    <article class="glass-card fragment">
+                        <div class="card-top">
+                            <span class="card-badge">02</span>
+                            <span class="card-code">ALPHABET INVARIANT</span>
+                        </div>
+                        <h3>Сохранение алфавита</h3>
+                        <p>В шифртексте остаются те же буквы, цифры или байты (с учётом символов заполнения), что и в исходном сообщении.</p>
+                        <div class="attack-pill">Суть: нет замены символов на другие</div>
+                    </article>
+                    <article class="glass-card fragment">
+                        <div class="card-top">
+                            <span class="card-badge">03</span>
+                            <span class="card-code">INVERSE PERMUTATION</span>
+                        </div>
+                        <h3>Обратимость при наличии ключа</h3>
+                        <p>Корректная перестановка задаёт взаимно-однозначное отображение: знание ключа позволяет точно восстановить исходный порядок.</p>
+                        <div class="attack-pill">Суть: дешифрование — обратный порядок</div>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Главное отличие от замены (например, Цезаря или простого моноалфавитного шифра): буквы не подменяются другими символами, но рассыпаются по позициям.
+                </aside>
+            </section>
+
+            <!-- 04. КЛАССИЧЕСКИЕ ВИДЫ ПЕРЕСТАНОВОК -->
+            <section id="types" data-chapter="theory">
+                <div class="slide-header">
+                    <span class="section-num">02 / ВИДЫ ШИФРОВ</span>
+                    <h2>Основные разновидности перестановок</h2>
+                    <p class="lead">От простых геометрических маршрутов до ключевых таблиц и многократной перестановки.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-amber fragment">
+                        <div class="cia-letter">T1</div>
+                        <h3>Столбцовая перестановка</h3>
+                        <div class="ru-sub">Columnar Transposition</div>
+                        <p>Текст записывается построчно в таблицу шириной по длине ключа, а считывается по столбцам в порядке, заданном ключевым словом.</p>
+                        <div class="attack-pill">Ключ: порядок столбцов (слово или число)</div>
+                    </article>
+                    <article class="glass-card accent-emerald fragment">
+                        <div class="cia-letter">T2</div>
+                        <h3>Маршрутная и табличная</h3>
+                        <div class="ru-sub">Route &amp; Matrix Transposition</div>
+                        <p>Символы размещаются в сетке или решётке, а чтение идёт по заданному маршруту: спиралью, змейкой, по диагонали или столбцам.</p>
+                        <div class="attack-pill">Ключ: размер сетки и траектория обхода</div>
+                    </article>
+                    <article class="glass-card accent-gold fragment">
+                        <div class="cia-letter">T3</div>
+                        <h3>Двойная перестановка</h3>
+                        <div class="ru-sub">Double Transposition</div>
+                        <p>Повторное применение перестановки (часто с двумя ключами или разными размерами таблиц) для усиления перемешивания символов.</p>
+                        <div class="attack-pill">Ключ: пара ключей или схем обхода</div>
+                    </article>
+                </div>
+                <div class="bottom-banner fragment">
+                    Практическая ценность этих схем в том, что на них удобно изучать <strong>влияние ключа, длины блока и правил дополнения</strong> на стойкость шифра.
+                </div>
+                <aside class="notes">
+                    Столбцовая перестановка — самый показательный пример для практики: на ней легко проследить и сдвиги символов, и влияние длины ключа.
+                </aside>
+            </section>
+
+            <!-- 05. ПУТЬ ПРЕОБРАЗОВАНИЯ ТЕКСТА -->
+            <section id="flow" data-chapter="theory">
+                <div class="slide-header">
+                    <span class="section-num">03 / ПУТЬ ПРЕОБРАЗОВАНИЯ</span>
+                    <h2>Этапы шифрования и восстановления</h2>
+                    <p class="lead">Любой шифр перестановки проходит через чёткую последовательность шагов от исходного текста к шифртексту.</p>
+                </div>
+                <div class="flow">
+                    <div class="flow-node fragment"><span class="mono-tag">01 · ВХОД</span><h3>Открытый текст</h3><p>Исходная строка или блок байтов.</p></div>
+                    <span class="flow-arrow" aria-hidden="true">›</span>
+                    <div class="flow-node fragment"><span class="mono-tag">02 · СЕТКА</span><h3>Размещение</h3><p>Запись в строки, столбцы или матрицу.</p></div>
+                    <span class="flow-arrow" aria-hidden="true">›</span>
+                    <div class="flow-node fragment"><span class="mono-tag">03 · КЛЮЧ</span><h3>Перестановка</h3><p>Считывание по ключу или маршруту.</p></div>
+                    <span class="flow-arrow" aria-hidden="true">›</span>
+                    <div class="flow-node fragment"><span class="mono-tag">04 · ВЫХОД</span><h3>Шифртекст</h3><p>Перемешанная последовательность.</p></div>
+                    <span class="flow-arrow" aria-hidden="true">›</span>
+                    <div class="flow-node fragment"><span class="mono-tag">05 · ОБРАТНО</span><h3>Дешифрование</h3><p>Восстановление позиций по ключу.</p></div>
+                </div>
+                <div class="bottom-banner fragment">
+                    Если в таблице не хватает символов для заполнения последней строки, требуется согласованное правило <strong>дополнения (padding)</strong>.
+                </div>
+                <aside class="notes">
+                    Обращаем внимание на этап 2 и этап 5: если не зафиксировать размер блока и способ заполнения пустых ячеек, расшифровать сообщение однозначно не получится.
+                </aside>
+            </section>
+
+            <!-- 06. СВОЙСТВА И ИНВАРИАНТЫ ПЕРЕСТАНОВКИ -->
+            <section id="properties" data-chapter="analysis">
+                <div class="slide-header">
+                    <span class="section-num">04 / СВОЙСТВА И ИНВАРИАНТЫ</span>
+                    <h2>Что сохраняется и что меняется при перестановке</h2>
+                    <p class="lead">Изучение свойств шифра начинается с поиска инвариантов — величин, которые не меняются при преобразовании.</p>
+                </div>
+                <div class="grid-2">
+                    <article class="glass-card fragment">
+                        <span class="mono-tag">01 · ЧАСТОТНЫЙ ИНВАРИАНТ</span>
+                        <h3>Неизменность частот символов</h3>
+                        <ul class="clean-list">
+                            <li><strong>Гистограмма символов совпадает:</strong> каждая буква встречается в шифртексте столько же раз, сколько в исходном тексте.</li>
+                            <li><strong>Частотный анализ букв не помогает:</strong> частые буквы остаются частыми, но теряют свои привычные позиции и соседства.</li>
+                        </ul>
+                    </article>
+                    <article class="glass-card fragment">
+                        <span class="mono-tag">02 · БИЕКТИВНОСТЬ</span>
+                        <h3>Взаимно-однозначное отображение</h3>
+                        <ul class="clean-list">
+                            <li><strong>Отсутствие потерь данных:</strong> при правильном ключе разные позиции не склеиваются и не теряются.</li>
+                            <li><strong>Строгая обратимость:</strong> каждому индексу шифртекста соответствует ровно один индекс открытого текста.</li>
+                        </ul>
+                    </article>
+                    <article class="glass-card fragment">
+                        <span class="mono-tag">03 · ДИФФУЗИЯ / РАССЕЯНИЕ</span>
+                        <h3>Разрушение биграмм и триграмм</h3>
+                        <p>Соседние символы разводятся на разные расстояния: типовые сочетания букв языка распадаются, усложняя прямое чтение.</p>
+                    </article>
+                    <article class="glass-card fragment">
+                        <span class="mono-tag">04 · ЛИНЕЙНОСТЬ ПО СИМВОЛАМ</span>
+                        <h3>Зависимость от структуры текста</h3>
+                        <p>При неизменном ключе шифртекст напрямую отражает длину сообщения и состав его символов — без нелинейной подстановки.</p>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Именно частотный инвариант — главный учебный маркер шифров перестановки: по составу символов видно, что буквы те же, просто переставлены.
+                </aside>
+            </section>
+
+            <!-- 07. ПРАКТИЧЕСКИЕ ПРИМЕРЫ ШИФРОВАНИЯ -->
+            <section id="examples" data-chapter="analysis">
+                <div class="slide-header">
+                    <span class="section-num">05 / ПРИМЕРЫ ШИФРОВАНИЯ</span>
+                    <h2>Учебные модели и разбор примеров</h2>
+                    <p class="lead">Посмотрим на конкретных примерах, как правило перестановки меняет строку и на что влияет выбор параметров.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">МОДЕЛЬ · СТОЛБЦЫ ПО КЛЮЧУ</span>
+                        <h3>Ключ из <strong class="count">3</strong> символов («КОД»)</h3>
+                        <p>Строка из <strong class="count">9</strong> символов в сетке 3×3 при чтении столбцов по алфавиту ключа даёт <strong class="count">3</strong> фрагмента по <strong class="count">3</strong> символа.</p>
+                        <div class="attack-pill">Ключ «КОД» → порядок столбцов 2, 3, 1</div>
+                    </article>
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">МОДЕЛЬ · ТАБЛИЧНЫЙ МАРШРУТ</span>
+                        <h3>Запись по строкам, чтение по столбцам</h3>
+                        <p>Двумерная матрица превращает линейную строку в сетку: при ширине от <strong class="count">4</strong> столбцов соседние буквы расходятся на разные расстояния.</p>
+                        <div class="attack-pill">Эффект: раздвигает соседние буквы</div>
+                    </article>
+                    <article class="glass-card accent-gold fragment">
+                        <span class="mono-tag">МОДЕЛЬ · ДВОЙНОЙ ПРОХОД</span>
+                        <h3>Два последовательных ключа</h3>
+                        <p>Повторная перестановка усложняет подбор сетки и требует <strong class="count">2</strong> последовательных обратных шагов при расшифровании.</p>
+                        <div class="attack-pill">Эффект: сложнее угадать ширину таблицы</div>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Числа на этом слайде описывают учебные модели (длина строки, ширина сетки и число проходов), а не глобальную статистику. Видно, как выбор параметров меняет структуру строки.
+                </aside>
+            </section>
+
+            <!-- 08. КРИПТОАНАЛИЗ И УЯЗВИМОСТИ -->
+            <section id="cryptanalysis" data-chapter="analysis">
+                <div class="slide-header">
+                    <span class="section-num">06 / КРИПТОАНАЛИЗ</span>
+                    <h2>Почему классическая перестановка уязвима</h2>
+                    <p class="lead">Зная свойства перестановок, аналитик использует характерные следы в шифртексте для вскрытия.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-amber fragment">
+                        <div class="cia-letter">A1</div>
+                        <h3>Анализ частот и длины</h3>
+                        <div class="ru-sub">Frequency &amp; Length Analysis</div>
+                        <p>Длина шифртекста близка к длине сообщения, а набор символов совпадает с исходным — сразу видна природа шифра.</p>
+                        <div class="attack-pill">Уязвимость: выдаёт класс алгоритма</div>
+                    </article>
+                    <article class="glass-card accent-emerald fragment">
+                        <div class="cia-letter">A2</div>
+                        <h3>Проверка делителей и сеток</h3>
+                        <div class="ru-sub">Grid &amp; Key-Length Probing</div>
+                        <p>При табличных и столбцовых схемах ширина сетки часто связана с длиной сообщения или перебирается среди разумных ключей.</p>
+                        <div class="attack-pill">Уязвимость: ограниченный размер ключа</div>
+                    </article>
+                    <article class="glass-card accent-gold fragment">
+                        <div class="cia-letter">A3</div>
+                        <h3>Известный открытый текст</h3>
+                        <div class="ru-sub">Known-Plaintext Attack (KPA)</div>
+                        <p>Зная фрагмент исходного текста и соответствующий ему шифртекст, можно напрямую вычислить перестановку позиций.</p>
+                        <div class="attack-pill">Уязвимость: линейность по позициям</div>
+                    </article>
+                </div>
+                <div class="bottom-banner fragment">
+                    Классический шифр перестановки в чистом виде <strong>не подходит для защиты важных данных сегодня</strong> — он силён как учебная модель и как компонент сложных схем.
+                </div>
+                <aside class="notes">
+                    Очень важный вывод для практики: в одиночку шифр перестановки легко вскрывается, особенно при атаке на известном открытом тексте или коротком ключе.
+                </aside>
+            </section>
+
+            <!-- 09. КАЛЬКУЛЯТОР РИСКА -->
+            <section id="calc" data-chapter="analysis">
+                <div class="slide-header">
+                    <span class="section-num">07 / КАЛЬКУЛЯТОР РИСКА</span>
+                    <h2>Оцени уязвимость схемы перестановки</h2>
+                    <p class="lead">Индекс уязвимости = предсказуемость ключа и структуры × важность защищаемых данных.</p>
+                </div>
+                <div class="calc" data-prevent-swipe>
+                    <div class="glass-card calc-controls">
+                        <label>Предсказуемость ключа и схемы (короткий ключ / чистая перестановка): <b id="r-p-val">3</b> / 5
+                            <input type="range" id="r-p" min="1" max="5" value="3">
+                        </label>
+                        <label>Критичность данных и риск перехвата: <b id="r-i-val">3</b> / 5
+                            <input type="range" id="r-i" min="1" max="5" value="3">
+                        </label>
+                        <div class="preset-row">
+                            <button type="button" class="preset" data-p="5" data-i="5">Чистая перестановка + важные данные</button>
+                            <button type="button" class="preset" data-p="3" data-i="3">Учебный стенд / тестовый текст</button>
+                            <button type="button" class="preset" data-p="1" data-i="4">Многораундовая схема + замена</button>
+                        </div>
+                    </div>
+                    <div class="glass-card calc-result lvl-mid">
+                        <div class="risk-score" id="r-score">9</div>
+                        <div class="risk-level" id="r-level">Средний</div>
+                        <div class="risk-meter"><i id="r-meter"></i></div>
+                        <p id="r-strat"></p>
+                    </div>
+                </div>
+                <aside class="notes">Интерактивный калькулятор показывает разницу между чистым учебным шифром перестановки и полноценной многораундовой криптографической схемой.</aside>
+            </section>
+
+            <!-- 10. ГДЕ ПРИМЕНЯЮТСЯ ПЕРЕСТАНОВКИ СЕГОДНЯ -->
+            <section id="application" data-chapter="practice">
+                <div class="slide-header">
+                    <span class="section-num">08 / ПРИМЕНЕНИЕ</span>
+                    <h2>Где идея перестановки живёт в современных системах</h2>
+                    <p class="lead">Сам принцип перестановки элементов широко используется в алгоритмах, протоколах и обработке данных.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">01 · БЛОЧНЫЕ ШИФРЫ</span>
+                        <h3>Раунды перемешивания</h3>
+                        <p>Перестановки бит и байт (P-блоки, ShiftRows и аналогичные шаги) рассеивают влияние каждого бита по всему блоку.</p>
+                    </article>
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">02 · ОБРАБОТКА И ПЕРЕДАЧА</span>
+                        <h3>Перемежение (Interleaving)</h3>
+                        <p>Перестановка последовательности символов или пакетов помогает бороться с пакетными ошибками и повышает устойчивость при передаче.</p>
+                    </article>
+                    <article class="glass-card accent-gold fragment">
+                        <span class="mono-tag">03 · ОБУЧЕНИЕ И АУДИТ</span>
+                        <h3>Лабораторные и тесты</h3>
+                        <p>Отличный полигон для проверки обратимости алгоритмов, написания модульных тестов и освоения основ криптоанализа.</p>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Перестановка — это базовый строительный кирпич. В современных шифрах она работает вместе с заменой, ключевым расписанием и режимами работы.
+                </aside>
+            </section>
+
+            <!-- 11. ПЕРЕСТАНОВКА + ЗАМЕНА -->
+            <section id="spn" data-chapter="practice">
+                <div class="slide-header">
+                    <span class="section-num">09 / ПЕРЕСТАНОВКА + ЗАМЕНА</span>
+                    <h2>Почему перестановку сочетают с заменой</h2>
+                    <p class="lead">Классическая идея Шеннона: конфузия (замена) скрывает связь ключа и текста, а диффузия (перестановка) рассеивает её.</p>
+                </div>
+                <div class="risk-chain">
+                    <div class="chain-node">
+                        <strong>Замена (S-блок)</strong>
+                        <span>Нелинейное преобразование символов/бит</span>
+                    </div>
+                    <div class="chain-op">+</div>
+                    <div class="chain-node">
+                        <strong>Перестановка (P-блок)</strong>
+                        <span>Перенос бит/элементов по позициям</span>
+                    </div>
+                    <div class="chain-op">+</div>
+                    <div class="chain-node">
+                        <strong>Раунды и ключи</strong>
+                        <span>Повторение и подмешивание раундового ключа</span>
+                    </div>
+                </div>
+                <div class="formula-bar fragment">
+                    <span>НАДЁЖНЫЙ ШИФР</span> = <strong>ЗАМЕНА</strong> + <strong>ПЕРЕСТАНОВКА</strong> + <strong>РАУНДЫ</strong>
+                </div>
+                <div class="grid-4 fragment">
+                    <div class="mini-card accent-amber">
+                        <h4>Ломает частоты</h4>
+                        <p>Замена меняет сами значения, устраняя прямой частотный след перестановки.</p>
+                    </div>
+                    <div class="mini-card accent-emerald">
+                        <h4>Рассеивает влияние</h4>
+                        <p>Перестановка растаскивает изменённые биты по разным позициям блока.</p>
+                    </div>
+                    <div class="mini-card accent-gold">
+                        <h4>Усиливает нелинейность</h4>
+                        <p>Несколько раундов делают зависимость выхода от входа сложной для анализа.</p>
+                    </div>
+                    <div class="mini-card accent-coral">
+                        <h4>Требует ключа</h4>
+                        <p>Без секретного ключа и правильного обратного шага восстановление невозможно.</p>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Связка замены и перестановки лежит в основе классических SPN- и раундовых конструкций: одно дополняет другое.
+                </aside>
+            </section>
+
+            <!-- 12. УРОВНИ АРХИТЕКТУРЫ -->
+            <section id="layers" data-chapter="practice">
+                <div class="slide-header">
+                    <span class="section-num">10 / УРОВНИ АРХИТЕКТУРЫ</span>
+                    <h2>Пять уровней от базовой перестановки до системы</h2>
+                    <p class="lead">Последовательность усложнения: от простого переупорядочивания до защищённой криптографической архитектуры.</p>
+                </div>
+                <div class="pyramid-stack">
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">01 · ПЕРЕСТАНОВКА</span>
+                        <span class="layer-desc">Переупорядочивание символов или бит по заданному правилу и размеру блока</span>
+                    </div>
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">02 · КЛЮЧЕВОЕ УПРАВЛЕНИЕ</span>
+                        <span class="layer-desc">Задание порядка через ключ, проверку длины и корректное обратное преобразование</span>
+                    </div>
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">03 · ЗАМЕНА И РАУНДЫ</span>
+                        <span class="layer-desc">Сочетание с подстановкой и многораундовой обработкой для разрушения линейности</span>
+                    </div>
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">04 · РЕЖИМЫ И ЦЕЛОСТНОСТЬ</span>
+                        <span class="layer-desc">Правильная работа с блоками, дополнением, IV/nonce и контролем целостности</span>
+                    </div>
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">05 · ПРОВЕРКА И АУДИТ</span>
+                        <span class="layer-desc">Тестирование на граничных случаях, анализ свойств и оценка стойкости</span>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Показываем, как базовая операция перестановки встраивается в более зрелые уровни защиты данных.
+                </aside>
+            </section>
+
+            <!-- 13. МЕТОДИКА ИЗУЧЕНИЯ СВОЙСТВ -->
+            <section id="methodology" data-chapter="practice">
+                <div class="slide-header">
+                    <span class="section-num">11 / МЕТОДИКА ОПЫТОВ</span>
+                    <h2>Как исследовать свойства шифра на практике</h2>
+                    <p class="lead">Чёткий 5-шаговый цикл эксперимента при разработке и тестировании алгоритма.</p>
+                </div>
+                <div class="ir-timeline">
+                    <div class="ir-step fragment">
+                        <div class="ir-num">01</div>
+                        <h4>Модель</h4>
+                        <p>Зафиксировать алфавит, размер блока и правило перестановки.</p>
+                    </div>
+                    <div class="ir-step fragment">
+                        <div class="ir-num">02</div>
+                        <h4>Тесты</h4>
+                        <p>Прогнать короткие, длинные и повторяющиеся строки.</p>
+                    </div>
+                    <div class="ir-step fragment">
+                        <div class="ir-num">03</div>
+                        <h4>Частоты</h4>
+                        <p>Сравнить частоту символов до и после шифрования.</p>
+                    </div>
+                    <div class="ir-step fragment">
+                        <div class="ir-num">04</div>
+                        <h4>Обратимость</h4>
+                        <p>Проверить точное совпадение текста после дешифрования.</p>
+                    </div>
+                    <div class="ir-step fragment">
+                        <div class="ir-num">05</div>
+                        <h4>Анализ</h4>
+                        <p>Оценить чувствительность к ключу и уязвимость к анализу.</p>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Такой подход помогает не просто «написать код шифра», а реально проверить его свойства и найти слабые места.
+                </aside>
+            </section>
+
+            <!-- 14. ТИПОВЫЕ ОШИБКИ -->
+            <section id="errors" data-chapter="practice">
+                <div class="slide-header">
+                    <span class="section-num">12 / ТИПОВЫЕ ОШИБКИ</span>
+                    <h2>Частые ошибки при работе с перестановками</h2>
+                    <p class="lead">На что чаще всего спотыкаются при реализации и исследовании шифров перестановки.</p>
+                </div>
+                <div class="grid-4">
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">01 · PADDING</span>
+                        <h3>Неоднозначное дополнение</h3>
+                        <p>Пустые ячейки заполняются без учёта длины исходного текста — при расшифровании появляются лишние символы.</p>
+                    </article>
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">02 · КЛЮЧ</span>
+                        <h3>Поломка биекции в коде</h3>
+                        <p>Ошибка при разборе ключа или сортировке столбцов нарушает взаимно-однозначность и портит исходные символы.</p>
+                    </article>
+                    <article class="glass-card accent-gold fragment">
+                        <span class="mono-tag">03 · БЕЗОПАСНОСТЬ</span>
+                        <h3>Иллюзия высокой стойкости</h3>
+                        <p>Перестановку принимают за полноценную защиту коммерческих или секретных данных без дополнительных мер.</p>
+                    </article>
+                    <article class="glass-card accent-coral fragment">
+                        <span class="mono-tag">04 · ТЕСТЫ</span>
+                        <h3>Проверка только на «идеале»</h3>
+                        <p>Тестируют только на строках кратной длины и забывают про пробелы, регистр и пустой ввод.</p>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Особенно коварна ошибка с дополнением и формированием ключей: на красивом примере всё работает, а на граничной длине строки ломается.
+                </aside>
+            </section>
+
+            <!-- 15. ВЫВОДЫ -->
+            <section id="summary" data-chapter="wrap">
+                <div class="slide-header">
+                    <span class="section-num">13 / ВЫВОДЫ</span>
+                    <h2>Главные итоги по теме</h2>
+                </div>
+                <div class="summary-stack">
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">01</span>
+                        <div>
+                            <strong>Перестановка меняет порядок, а не алфавит:</strong> частотный состав символов сохраняется, а позиции элементов перераспределяются по правилу или ключу.
+                        </div>
+                    </div>
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">02</span>
+                        <div>
+                            <strong>Инварианты выдают слабые места:</strong> сохранение частот, структура длины и линейность по позициям делают чистую перестановку уязвимой к анализу.
+                        </div>
+                    </div>
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">03</span>
+                        <div>
+                            <strong>Ценность — в сочетании с другими механизмами:</strong> в современных алгоритмах перестановка работает в связке с заменой, раундами и ключами.
+                        </div>
+                    </div>
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">04</span>
+                        <div>
+                            <strong>Эксперимент закрепляет понимание:</strong> проверка обратимости, частот и граничных случаев на практике лучше всего раскрывает свойства шифров.
+                        </div>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Четыре ключевых вывода перед интерактивным квизом.
+                </aside>
+            </section>
+
+            <!-- 16. КВИЗ -->
+            <section id="quiz-slide" data-chapter="wrap">
+                <div class="slide-header">
+                    <span class="section-num">14 / КВИЗ</span>
+                    <h2>Проверь себя</h2>
+                    <p class="lead">Четыре вопроса на понимание свойств, уязвимостей и применения шифров перестановки.</p>
+                </div>
+                <div class="glass-card quiz" id="quiz-app" data-prevent-swipe></div>
+                <aside class="notes">Интерактивный тест из 4 вопросов для проверки усвоения материала.</aside>
+            </section>
+
+            <!-- 17. ИСТОЧНИКИ -->
+            <section id="sources" data-chapter="wrap">
+                <div class="slide-header">
+                    <span class="section-num">15 / ИСТОЧНИКИ</span>
+                    <h2>Литература и опорные материалы</h2>
+                </div>
+                <article class="glass-card single-card">
+                    <ul class="clean-list">
+                        <li><strong>Claude E. Shannon</strong> — «Communication Theory of Secrecy Systems» (принципы путаницы / confusion и рассеяния / diffusion).</li>
+                        <li><strong>William Stallings</strong> — «Cryptography and Network Security: Principles and Practice» (классические шифры перестановки и блочные шифры).</li>
+                        <li><strong>Alfred J. Menezes, Paul C. van Oorschot, Scott A. Vanstone</strong> — «Handbook of Applied Cryptography» (свойства перестановок и криптоанализ).</li>
+                        <li><strong>NIST FIPS 197 (AES) и классические SPN / Feistel-схемы</strong> — примеры сочетания нелинейной подстановки и перестановки элементов блока.</li>
+                        <li><strong>Курсы и практикумы по информационной безопасности и криптографии</strong> — методы анализа частот, ключевых таблиц и тестирования обратимости.</li>
+                    </ul>
+                </article>
+                <aside class="notes">Опорные работы и стандарты по теории шифрования и свойствам перестановок.</aside>
+            </section>
+
+            <!-- 18. ФИНАЛЬНЫЙ СЛАЙД -->
+            <section id="end" data-chapter="wrap" class="slide-hero">
+                <div class="hero-glow"></div>
+                <div class="eyebrow-pill">TRANSPOSITION &amp; CIPHER ANALYSIS</div>
+                <h1>
+                    Спасибо за<br>
+                    <span class="text-gradient">внимание!</span>
+                </h1>
+                <p class="hero-desc">
+                    Изучая свойства простых шифров, проще понять, как устроена надёжность сложных криптографических систем.
+                </p>
+                <div class="chip-row">
+                    <span class="chip">ВОПРОСЫ</span>
+                    <span class="chip">ОБСУЖДЕНИЕ</span>
+                </div>
+                <aside class="notes">
+                    Завершение доклада. Переход к вопросам и обсуждению.
+                </aside>
+            </section>
+
+        </div>
+    </div>
+
+    <script type="module" src="./js/logic.js"></script>
+</body>
+</html>
